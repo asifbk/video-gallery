@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<title>Video Gallery</title>
+	<style>
+		:root {
+			--bg: #f4efe7;
+			--bg2: #e4efe9;
+			--card: rgba(255, 255, 255, 0.78);
+			--text: #172029;
+			--muted: #5b6b74;
+			--accent: #0f766e;
+			--accent-2: #ca8a04;
+			--shadow: 0 18px 45px rgba(23, 32, 41, 0.12);
+			--border: rgba(23, 32, 41, 0.1);
+		}
+
+		* { box-sizing: border-box; }
+
+		body {
+			margin: 0;
+			font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+			color: var(--text);
+			background:
+				radial-gradient(circle at top left, rgba(202, 138, 4, 0.18), transparent 32%),
+				radial-gradient(circle at top right, rgba(15, 118, 110, 0.18), transparent 28%),
+				linear-gradient(135deg, var(--bg), var(--bg2));
+			min-height: 100vh;
+		}
+
+		.wrap {
+			max-width: 1200px;
+			margin: 0 auto;
+			padding: 32px 20px 56px;
+		}
+
+		.hero-image {
+			margin-bottom: 24px;
+			animation: fadeUp 700ms ease both;
+		}
+
+		.hero-image img {
+			display: block;
+			width: 100%;
+			max-height: 320px;
+			object-fit: cover;
+			border-radius: 24px;
+			box-shadow: var(--shadow);
+			border: 1px solid var(--border);
+		}
+
+		header {
+			display: grid;
+			gap: 14px;
+			margin-bottom: 24px;
+			animation: fadeUp 700ms ease both;
+		}
+
+		.eyebrow {
+			display: inline-flex;
+			align-items: center;
+			gap: 8px;
+			width: fit-content;
+			padding: 8px 14px;
+			border: 1px solid var(--border);
+			background: rgba(255, 255, 255, 0.65);
+			border-radius: 999px;
+			color: var(--accent);
+			font-weight: 700;
+			letter-spacing: 0.02em;
+		}
+
+		h1 {
+			margin: 0;
+			font-size: clamp(2rem, 5vw, 4rem);
+			line-height: 0.96;
+			letter-spacing: -0.04em;
+		}
+
+		.subtitle {
+			max-width: 760px;
+			margin: 0;
+			font-size: 1.05rem;
+			line-height: 1.65;
+			color: var(--muted);
+		}
+
+		.day-switcher {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 12px;
+			margin: 12px 0 20px;
+		}
+
+		.day-btn {
+			padding: 10px 16px;
+			border-radius: 999px;
+			border: 1px solid var(--border);
+			background: rgba(255,255,255,0.72);
+			color: var(--text);
+			font-weight: 700;
+			cursor: pointer;
+			transition: all 180ms ease;
+		}
+
+		.day-btn.active {
+			background: var(--accent);
+			color: white;
+			border-color: var(--accent);
+		}
+
+		.section-heading {
+			margin: 8px 0 16px;
+		}
+
+		.section-heading h2 {
+			margin: 0 0 6px;
+			font-size: 1.35rem;
+		}
+
+		.section-heading p {
+			margin: 0;
+			color: var(--muted);
+		}
+
+		.toolbar {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 12px;
+			align-items: center;
+			margin: 24px 0 26px;
+		}
+
+		.search {
+			flex: 1 1 280px;
+			display: flex;
+			align-items: center;
+			gap: 10px;
+			padding: 14px 16px;
+			border-radius: 18px;
+			border: 1px solid var(--border);
+			background: rgba(255, 255, 255, 0.72);
+			box-shadow: var(--shadow);
+		}
+
+		.search input {
+			width: 100%;
+			border: 0;
+			outline: none;
+			background: transparent;
+			font-size: 1rem;
+			color: var(--text);
+		}
+
+		.stats {
+			padding: 12px 16px;
+			border-radius: 18px;
+			background: rgba(255, 255, 255, 0.7);
+			border: 1px solid var(--border);
+			box-shadow: var(--shadow);
+			color: var(--muted);
+			font-weight: 600;
+		}
+
+		.grid {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+			gap: 18px;
+		}
+
+		.card {
+			position: relative;
+			overflow: hidden;
+			border-radius: 24px;
+			border: 1px solid var(--border);
+			background: var(--card);
+			box-shadow: var(--shadow);
+			backdrop-filter: blur(12px);
+			transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+			animation: rise 700ms ease both;
+		}
+
+		.card:hover {
+			transform: translateY(-4px);
+			box-shadow: 0 24px 52px rgba(23, 32, 41, 0.16);
+			border-color: rgba(15, 118, 110, 0.25);
+		}
+
+		.thumb {
+			aspect-ratio: 16 / 9;
+			width: 100%;
+			background:
+				linear-gradient(135deg, rgba(15, 118, 110, 0.94), rgba(202, 138, 4, 0.9));
+			position: relative;
+			display: grid;
+			place-items: center;
+			color: white;
+			cursor: pointer;
+		}
+
+		.thumb::before {
+			content: "";
+			position: absolute;
+			inset: 0;
+			background:
+				radial-gradient(circle at 30% 30%, rgba(255,255,255,0.18), transparent 25%),
+				radial-gradient(circle at 80% 20%, rgba(255,255,255,0.12), transparent 16%),
+				radial-gradient(circle at bottom right, rgba(255,255,255,0.1), transparent 18%);
+		}
+
+		.play {
+			position: relative;
+			width: 76px;
+			height: 76px;
+			border-radius: 50%;
+			background: rgba(255, 255, 255, 0.18);
+			border: 1px solid rgba(255, 255, 255, 0.32);
+			display: grid;
+			place-items: center;
+			backdrop-filter: blur(8px);
+		}
+
+		.play svg { margin-left: 4px; }
+
+		.badge {
+			position: absolute;
+			left: 14px;
+			top: 14px;
+			z-index: 1;
+			padding: 6px 10px;
+			border-radius: 999px;
+			background: rgba(255,255,255,0.22);
+			border: 1px solid rgba(255,255,255,0.32);
+			font-size: 0.82rem;
+			font-weight: 700;
+			letter-spacing: 0.03em;
+			backdrop-filter: blur(8px);
+		}
+
+		.content {
+			padding: 16px 16px 18px;
+			display: grid;
+			gap: 10px;
+		}
+
+		.title {
+			margin: 0;
+			font-size: 1.02rem;
+			line-height: 1.35;
+			letter-spacing: -0.02em;
+		}
+
+		.actions {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 10px;
+		}
+
+		.btn {
+			display: inline-flex;
+			align-items: center;
+			justify-content: center;
+			gap: 8px;
+			padding: 10px 14px;
+			border-radius: 14px;
+			text-decoration: none;
+			font-weight: 700;
+			font-size: 0.95rem;
+			border: 1px solid transparent;
+			transition: transform 160ms ease, opacity 160ms ease, background 160ms ease;
+			cursor: pointer;
+		}
+
+		.btn:hover { transform: translateY(-1px); }
+
+		.btn-primary {
+			background: var(--accent);
+			color: white;
+		}
+
+		.btn-secondary {
+			background: rgba(23, 32, 41, 0.04);
+			border-color: var(--border);
+			color: var(--text);
+		}
+
+		.empty {
+			display: none;
+			padding: 24px;
+			border-radius: 20px;
+			background: rgba(255,255,255,0.72);
+			border: 1px solid var(--border);
+			color: var(--muted);
+			box-shadow: var(--shadow);
+		}
+
+		.modal {
+			position: fixed;
+			inset: 0;
+			display: none;
+			align-items: center;
+			justify-content: center;
+			padding: 20px;
+			background: rgba(8, 15, 20, 0.72);
+			z-index: 1000;
+		}
+
+		.modal.open { display: flex; }
+
+		.modal-panel {
+			width: min(1100px, 100%);
+			background: #0e1418;
+			border-radius: 22px;
+			overflow: hidden;
+			border: 1px solid rgba(255,255,255,0.12);
+			box-shadow: 0 28px 70px rgba(0, 0, 0, 0.42);
+		}
+
+		.modal-head {
+			display: flex;
+			justify-content: space-between;
+			gap: 16px;
+			align-items: center;
+			padding: 14px 16px;
+			color: #f3f7f9;
+			background: rgba(255,255,255,0.04);
+		}
+
+		.modal-title {
+			margin: 0;
+			font-size: 1rem;
+			line-height: 1.4;
+		}
+
+		.close {
+			border: 0;
+			background: rgba(255,255,255,0.1);
+			color: white;
+			border-radius: 12px;
+			width: 40px;
+			height: 40px;
+			font-size: 22px;
+			cursor: pointer;
+		}
+
+		.frame-wrap {
+			aspect-ratio: 16 / 9;
+			background: black;
+		}
+
+		iframe {
+			width: 100%;
+			height: 100%;
+			display: block;
+			background: black;
+		}
+
+		@keyframes fadeUp {
+			from { opacity: 0; transform: translateY(12px); }
+			to { opacity: 1; transform: translateY(0); }
+		}
+
+		@keyframes rise {
+			from { opacity: 0; transform: translateY(18px); }
+			to { opacity: 1; transform: translateY(0); }
+		}
+
+		@media (max-width: 640px) {
+			.wrap { padding-inline: 14px; }
+			.toolbar { margin-top: 20px; }
+			.stats { width: 100%; }
+			.modal { padding: 10px; }
+		}
+	</style>
+</head>
+<body>
+	<div class="wrap">
+		<div class="hero-image">
+			<img src="Thumbnil.png" alt="Featured thumbnail" />
+		</div>
+		<header>
+			<div class="eyebrow">Video Library</div>
+			<h1>Presenter Talks</h1>
+			<p class="subtitle">Choose a video to preview it directly in the page, or open the original Google Drive player in a new tab. This layout is responsive and works well as embedded content inside Google Sites.</p>
+		</header>
+
+		<div class="day-switcher" role="tablist" aria-label="Conference days">
+			<button class="day-btn" data-day="day1" type="button">Day 1</button>
+			<button class="day-btn active" data-day="day2" type="button">Day 2</button>
+		</div>
+
+		<div class="section-heading">
+			<h2 id="dayTitle">Day 2 videos</h2>
+			<p id="daySubtitle">Browse the Day 2 talks below.</p>
+		</div>
+
+		<div class="toolbar">
+			<label class="search" aria-label="Search videos">
+				<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M21 21l-4.3-4.3m1.8-5.2a7.5 7.5 0 11-15 0 7.5 7.5 0 0115 0z" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+				<input id="search" type="search" placeholder="Search by title..." />
+			</label>
+			<div class="stats" id="stats">0 videos</div>
+		</div>
+
+		<div class="grid" id="grid"></div>
+		<div class="empty" id="empty">No videos match your search.</div>
+	</div>
+
+	<div class="modal" id="modal" aria-hidden="true">
+		<div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+			<div class="modal-head">
+				<h2 class="modal-title" id="modalTitle">Video preview</h2>
+				<button class="close" id="closeModal" aria-label="Close preview">&times;</button>
+			</div>
+			<div class="frame-wrap">
+					<iframe id="player" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+			</div>
+		</div>
+	</div>
+
+	<script>
+		const videosByDay = {
+			day1: [
+				{ title: 'Day 1 - Caathalina Albornoz- Quantum with PennyLane (Xanandu).mp4', id: '1l02XUKu0J4ps8a9JfA0ujwJlNb0Q7RP-' },
+				{ title: "Day 1 - Dr. Anindya Ghosh's Inaugural talk (UALR).mp4", id: '1ENspF456UkEHrkxlAKUyoLGYiBj5GeuY' },
+				{ title: 'Day 1- Dr. Daniel Sierra-Sosa (Hands on Lab).mp4', id: '1vZ5ljl6C6Ur888vaIIgnInYqJwFBTJJG' },
+				{ title: 'Day 1 - Dr. Daniel Sierra-Sosa Lecture 2.mp4', id: '1DHcdz371jPw8zMv7vPaJrqLBPQTI73_I' },
+				{ title: 'Day 1 - Dr. Daniel Sierra-Sosa Lecture 3.mp4', id: '124YqPjr49Le7Ryp7cofNs1Z76-LJ3f-p' },
+				{ title: 'Day 1 - Dr. Gregory Guisbiers - Intro to Quantum Computinh (UALR).mp4', id: '1HHrv3E_EvhqhK3C5Fs5SYd0WRLjla0b1' },
+				{ title: "Day 1 - Dr. John R. Talburt's Inaugural talk (UALR).mp4", id: '1Z7iaM0pYYfLfdGpB5DP2Dc2qvmUEh-RA' },
+				{ title: 'Day 1 - Dr. Mickey Slimp (Great Plains Network).mp4', id: '1I2J4_z2kkIIjf9Roac8yP9wfIPfVaDGI' }
+			],
+			day2: [
+				{ title: 'Day 2 - Cathalina Albornoz - Discussion on PennyLane (Xanadu).mp4', id: '1jobK-lmKOrZyplfR3Vp3taZiJwxyTQOY', url: 'https://drive.google.com/file/d/1jobK-lmKOrZyplfR3Vp3taZiJwxyTQOY/view?usp=drive_link' },
+				{ title: 'Day 2 - Cathalina Albornoz (Xanadu).mp4', id: '172t1EySCevNgESRXdXJPVboW2P1chiWr', url: 'https://drive.google.com/file/d/172t1EySCevNgESRXdXJPVboW2P1chiWr/view?usp=drive_link' },
+				{ title: 'Day 2 - Closing Statement.mp4', id: '1qvXKdkbcDPdXKQ4MrIdsAVP8Oppyus6p', url: 'https://drive.google.com/file/d/1qvXKdkbcDPdXKQ4MrIdsAVP8Oppyus6p/view?usp=drive_link' },
+				{ title: "Day 2 - Dr. Abu Halimeh's Inaugural talk.mp4", id: '1mS4nmPkA6PQKg_qN0ibxH3M7VcJPnf11', url: 'https://drive.google.com/file/d/1mS4nmPkA6PQKg_qN0ibxH3M7VcJPnf11/view?usp=drive_link' },
+				{ title: 'Day 2 - Dr. Alberto Maldonado - Quantum Research Talk (IBM).mp4', id: '1fq27AKunWtAEnOmwok4LRTIbCpBeNLnv', url: 'https://drive.google.com/file/d/1fq27AKunWtAEnOmwok4LRTIbCpBeNLnv/view?usp=drive_link' },
+				{ title: 'Day 2 - Dr. Alberto Maldonado Quantum Resources (IBM).mp4', id: '1GfdUA0E-QrZNYeD2MxmG3mi25tN9TYID', url: 'https://drive.google.com/file/d/1GfdUA0E-QrZNYeD2MxmG3mi25tN9TYID/view?usp=drive_link' },
+				{ title: 'Day 2 - Dr. Aryabrata Basu - Quantum Application (UALR).mp4', id: '1EnGXQgbTgMQdlmhgrvhPRSOIrgXiUPR1', url: 'https://drive.google.com/file/d/1EnGXQgbTgMQdlmhgrvhPRSOIrgXiUPR1/view?usp=drive_link' },
+				{ title: "Day 2 - Dr. Brian Berry's Inaugural talk.mp4", id: '1-DO6Ubc7JG4NOAD0WL49ho_kuiC1TkG1', url: 'https://drive.google.com/file/d/1-DO6Ubc7JG4NOAD0WL49ho_kuiC1TkG1/view?usp=sharing' },
+				{ title: 'Day 2 - Dr. Daniel Quantum ML.mp4', id: '1KWaRHNceIZdquBY87TYcRKVeYbnyVRpd', url: 'https://drive.google.com/file/d/1KWaRHNceIZdquBY87TYcRKVeYbnyVRpd/view?usp=drive_link' },
+				{ title: 'Day 2 - Dr. Gregory Guisbiers - Quantum Application (UALR).mp4', id: '1U0MBQLxk0AhPg-JrYn1hKlagEoUHrqaz', url: 'https://drive.google.com/file/d/1U0MBQLxk0AhPg-JrYn1hKlagEoUHrqaz/view?usp=drive_link' },
+				{ title: 'Day 2 - Dr. Kaiding Peng-Quantum nano Talk (MIT).mp4', id: '16kLI9qzcHVgjZfnBWLwvjVq5wskcxACw', url: 'https://drive.google.com/file/d/16kLI9qzcHVgjZfnBWLwvjVq5wskcxACw/view?usp=drive_link' },
+				{ title: 'Day 2 - Dr. Mariofanna Malianova and Hadi Rashid - Research Talk (UALR).mp4', id: '1e7Zya9rBcn4YAyBu-5zbfGlKp5BYwQVj', url: 'https://drive.google.com/file/d/1e7Zya9rBcn4YAyBu-5zbfGlKp5BYwQVj/view?usp=drive_link' },
+				{ title: 'Day 2 - Dr. Steven Girvin (Yale).mp4', id: '1iMnWHZML3jOljJXQTrKGztCzVJDLdQ-b', url: 'https://drive.google.com/file/d/1iMnWHZML3jOljJXQTrKGztCzVJDLdQ-b/view?usp=drive_link' },
+				{ title: 'Day 2 - Jack Chan and Wei Ling Neo - Quantum Cryptography(Fortinet).mp4', id: '10OMRQnjxpw90GaHjeRSaLviYWiMatTE3', url: 'https://drive.google.com/file/d/10OMRQnjxpw90GaHjeRSaLviYWiMatTE3/view?usp=drive_link' },
+				{ title: 'Day 2- Vincente (ORNL).mp4', id: '19jxNhjviXaRY2PlFCt9SrolDAFcd1giC', url: 'https://drive.google.com/file/d/19jxNhjviXaRY2PlFCt9SrolDAFcd1giC/view?usp=drive_link' }
+			]
+		};
+
+		const grid = document.getElementById('grid');
+		const search = document.getElementById('search');
+		const stats = document.getElementById('stats');
+		const empty = document.getElementById('empty');
+		const modal = document.getElementById('modal');
+		const player = document.getElementById('player');
+		const modalTitle = document.getElementById('modalTitle');
+		const closeModal = document.getElementById('closeModal');
+		const dayButtons = Array.from(document.querySelectorAll('.day-btn'));
+		const dayTitle = document.getElementById('dayTitle');
+		const daySubtitle = document.getElementById('daySubtitle');
+
+		let selectedDay = 'day2';
+
+		const previewUrl = (id) => `https://drive.google.com/file/d/${id}/preview`;
+		const openUrl = (video) => video.url || `https://drive.google.com/file/d/${video.id}/view?usp=sharing`;
+
+		function openPreview(video) {
+			modalTitle.textContent = video.title;
+			player.src = previewUrl(video.id);
+			modal.classList.add('open');
+			modal.setAttribute('aria-hidden', 'false');
+		}
+
+		function closePreview() {
+			modal.classList.remove('open');
+			modal.setAttribute('aria-hidden', 'true');
+			player.src = '';
+		}
+
+		function render(list = videosByDay[selectedDay]) {
+			grid.innerHTML = '';
+			stats.textContent = `${list.length} video${list.length === 1 ? '' : 's'}`;
+			empty.style.display = list.length ? 'none' : 'block';
+			dayTitle.textContent = selectedDay === 'day1' ? 'Day 1 videos' : 'Day 2 videos';
+			daySubtitle.textContent = selectedDay === 'day1' ? 'Browse the Day 1 talks below.' : 'Browse the Day 2 talks below.';
+
+			list.forEach((video, index) => {
+				const card = document.createElement('article');
+				card.className = 'card';
+				card.style.animationDelay = `${Math.min(index * 60, 360)}ms`;
+				card.innerHTML = `
+					<div class="thumb" role="button" tabindex="0" aria-label="Play ${video.title}">
+						<div class="badge">Google Drive</div>
+						<div class="play" aria-hidden="true">
+							<svg width="34" height="34" viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z"></path></svg>
+						</div>
+					</div>
+					<div class="content">
+						<h3 class="title">${video.title}</h3>
+						<div class="actions">
+							<button class="btn btn-primary" type="button">Preview</button>
+							<a class="btn btn-secondary" href="${openUrl(video)}" target="_blank" rel="noopener noreferrer">Open Drive</a>
+						</div>
+					</div>
+				`;
+
+				const thumb = card.querySelector('.thumb');
+				const previewBtn = card.querySelector('.btn-primary');
+				thumb.addEventListener('click', () => openPreview(video));
+				thumb.addEventListener('keydown', (event) => {
+					if (event.key === 'Enter' || event.key === ' ') {
+						event.preventDefault();
+						openPreview(video);
+					}
+				});
+				previewBtn.addEventListener('click', () => openPreview(video));
+				grid.appendChild(card);
+			});
+		}
+
+		search.addEventListener('input', () => {
+			const value = search.value.trim().toLowerCase();
+			const filtered = videosByDay[selectedDay].filter((video) => video.title.toLowerCase().includes(value));
+			render(filtered);
+		});
+
+		dayButtons.forEach((button) => {
+			button.addEventListener('click', () => {
+				selectedDay = button.dataset.day;
+				dayButtons.forEach((btn) => btn.classList.toggle('active', btn === button));
+				search.value = '';
+				render(videosByDay[selectedDay]);
+			});
+		});
+
+		closeModal.addEventListener('click', closePreview);
+		modal.addEventListener('click', (event) => {
+			if (event.target === modal) closePreview();
+		});
+		window.addEventListener('keydown', (event) => {
+			if (event.key === 'Escape' && modal.classList.contains('open')) closePreview();
+		});
+
+		render(videosByDay.day2);
+	</script>
+</body>
+</html>
